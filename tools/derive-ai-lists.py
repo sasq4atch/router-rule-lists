@@ -33,13 +33,16 @@ nets = [ipaddress.ip_network(x.get("ipv4Prefix") or x["ipv6Prefix"]) for x in pr
 known = {f"172.217.{i}.4/32" for i in range(112,120)}
 known |= {f"2001:4860:{i:x}:400::/128" for i in range(0x4840,0x4848)}
 retain = []
+shared = []
 for item in lines("germany-ai/ai-ips.txt"):
     n = ipaddress.ip_network(item)
     if item in known or any(n.version == g.version and n.overlaps(g) for g in nets):
+        shared.append(item)
         continue
     retain.append(item)
 if not domains or not retain:
     raise SystemExit("Empty result; not writing.")
 write("germany-ai/other-ai-domains.txt", domains)
 write("germany-ai/other-ai-ips.txt", retain)
+write("google-ai/shared-google-ips.txt", shared)
 print(f"Google AI domains: {len(google)}, other AI domains: {len(domains)}, non-Google AI IPs: {len(retain)}")
